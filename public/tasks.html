@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Tasks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <h2 class="text-center mb-4">📋 Task Manager</h2>
+
+    <div id="taskList" class="row g-3"></div>
+
+</div>
+
+<script>
+
+async function loadTasks() {
+    const res = await fetch("/api/tasks");
+    const tasks = await res.json();
+
+    let html = "";
+
+    tasks.forEach(task => {
+        html += `
+        <div class="col-md-6">
+            <div class="card shadow-sm p-3">
+                
+                <input 
+                    id="input-${task.id}" 
+                    class="form-control mb-2" 
+                    value="${task.title}"
+                />
+
+                <div class="d-flex justify-content-between">
+
+                    <button 
+                        class="btn btn-success btn-sm"
+                        onclick="updateTask(${task.id})">
+                        Update
+                    </button>
+
+                    <button 
+                        class="btn btn-danger btn-sm"
+                        onclick="deleteTask(${task.id})">
+                        Delete
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+        `;
+    });
+
+    document.getElementById("taskList").innerHTML = html;
+}
+
+async function updateTask(id) {
+    const newTitle = document.getElementById("input-" + id).value;
+
+    await fetch("/api/tasks/" + id, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: newTitle })
+    });
+
+    loadTasks();
+}
+
+async function deleteTask(id) {
+    await fetch("/api/tasks/" + id, { method: "DELETE" });
+    loadTasks();
+}
+
+loadTasks();
+
+</script>
+
+</body>
+</html>
